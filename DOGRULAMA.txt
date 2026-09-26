@@ -1,0 +1,119 @@
+Sade Video 1.7 — Doğrulama (2026-09-07)
+
+50 Python testi: test_host.py 46, test_hls.py 4 başarılı.
+Node background ve hedef seçimi regresyonları başarılı.
+Python/JavaScript/Bash sözdizimi, hız menüsünün ve eski ayar okumasının kaldırılması, 1.7.0 sürümü, sabit uzantı kimliği ve kurucu çalıştırma izinleri kontrol edildi.
+
+Özgün ses:
+- YouTube format_note/language_preference alanları yt-dlp 2026.08.19 kaynak koduyla karşılaştırıldı. Eski seçim dil/özgün ses önceliğini yok sayıyordu.
+- Düşük bitrate Opus Türkçe özgün ses, yüksek bitrate M4A İngilizce dublajdan önce seçildi. Özgün İngilizce kaynak İngilizce kaldı.
+- Betimleme sesi, dublajlı birleşik biçimler, özgün sesli birleşik biçimler ve özgün ses işaretinin olmadığı kaynaklar için regresyonlar geçti.
+- Gerçek yerel HLS sunucusu İngilizce-dubbed (880 Hz) sesini varsayılan, Turkish-original (440 Hz) sesini alternatif olarak sundu. Gerçek yt-dlp/FFmpeg akışında seçilen MP4’ün sesi çözüldü; 440 Hz doğrulandı. Dil filtresi motor tarafından işlendi.
+- İkinci testte yalnızca İngilizce dublajlı birleşik MP4 ve ayrı özgün M4A sunuldu. Kontrollü extractor bilgisi + gerçek HTTP indirme/yt-dlp birleştirmesi kullanıldı. Son dosyada bir görüntü ve tek ses vardı; 880 Hz dublaj kaldırıldı, 440 Hz özgün ses doğrulandı.
+
+Otomatik hız:
+- Hız seçeneği verilmeden worker 8 paralel parça ile başladı; gerçek yerel HLS testinde aynı anda 7 parça isteği gözlendi.
+- Eski fragments=1 tercihi yeni işi yavaşlatmadı; arka plan eski tarayıcı hız ayarını okumadı.
+- Kontrollü 503 hatasında worker 8’den 4’e düşerek otomatik tamamlandı. Geçici ağ hataları ile 403/404/DRM/biçim değişikliği ayrıldı.
+- Eksik video parçası tamamlandı sayılmadı. Parçalar indirilirken masaüstü boş kaldı; tamamlanınca yalnızca son MP4 çıktı.
+- Mevcut duraklatma/devam/iptal, altyazı, geçmiş, Vimeo/X ve HLS eşleştirme testleri geçti.
+
+Sınırlar:
+Belirli bir YouTube video URL’si paylaşılmadı; kullanıcının hatalı indirmesi birebir dinlenmedi/indirilmedi. Ses seçimi güncel motor metadata alanları ve kontrollü gerçek medya indirmeleriyle doğrulandı. Mac/Brave GUI ve macOS kurucusu bu Linux ortamında çalıştırılmadı. İnternet hız artışı ölçülmedi. Kullanıcı, önceki 1.6 sürümünün paylaştığı Viraldizi videosunu indirdiğini doğruladı.
+
+Kaynak: https://github.com/yt-dlp/yt-dlp (YouTube extractor ve format/indirme seçenekleri).
+
+Önceki sürümlerin tarihsel doğrulama kayıtları:
+
+Sade Video 1.6 — Doğrulama (2026-09-07)
+
+40 Python testi başarılı: 37 test_host.py + 3 test_hls.py.
+Node test_target.cjs ve test_background.cjs başarılı.
+JavaScript/Python/Bash sözdizimi, manifest 1.6.0, kurucu çalıştırma izinleri ve sabit uzantı kimliği kontrol edildi.
+
+Gerçek yerel HLS testi:
+- yt-dlp 2026.08.19, gerçek FFmpeg/FFprobe, yerel HTTP sunucusu.
+- Sentetik 3 saniyelik video: 160x90 ve 96x54 olmak üzere iki gerçek kalite.
+- Ana manifest ayrı /video ve /audio klasörlerindeki yayınlara referans verir; ayrı Türkçe etiketli ses listesi kullanılır.
+- Sunucu Referer/Origin/User-Agent değerlerini doğrular; sayfa adresi farklı olsa da gözlemlenen başlıklar korunur.
+- Ana listede HTTP yönlendirmesi ardından göreli çocuk adresleri doğru çözülür. HTML yanıtı manifest kabul edilmez; 403 doğru ayrılır.
+- Kaliteler native mesajla listelendi, gerçek yt-dlp worker ile video ve ses indirildi/birleştirildi. Son MP4 içinde H.264 görüntü ve AAC ses; süre en az 2,9 saniye.
+- 8 paralel parça ayarında aynı anda en fazla 7 parça isteği gözlendi. Bu yerel testtir; internet hız çarpanı ölçümü değildir.
+- Parçalar inerken masaüstü boş kaldı. Bitişte yalnızca son MP4 göründü.
+- Bir video parçası 404 verdiğinde iş hata durumuna geçti; eksik video masaüstüne kaydedilmedi.
+
+Ek regresyonlar:
+- Gerçek H.264/AAC MP4 dosyası değiştirilmeden doğrulandı; yeniden paketleme klasörü oluşmadı.
+- HLS ana/alt liste ilişkileri, göreli ve imzalı bağlantılar, ayrı klasörler, çoklu DOM oynatıcıları, belirsiz reklam kaynakları ve tam çocuk URL eşleşmesi test edildi.
+- Başarısız kaynak sonrası 403 bilgisinin korunması; kısa analiz önbelleği, eşzamanlı istek paylaşımı, taze yeniden tarama, başarısız analizin yeniden denenmesi.
+- 304/uzantısız HLS yakalama, belge/frame izolasyonu, kaynak yazımını bekleme ve ses dosyalarını eleme.
+- Önceki ses-only reddi, VP9/Opus dönüşümü, duraklat/devam et/iptal, altyazı, geçmiş ve Vimeo/X davranışları testlerden geçti.
+
+Canlı sayfa incelemesinin sınırı:
+https://viraldizi.com/diziler/the-big-bang-theory-izle/bolum-20-20-bolum-izle/2962
+Oturum açılmamış HTTP isteği 200 durumuyla Üye Girişi Gerekli HTML döndürdü. Bu yanıtta video/iframe/m3u8 kaynağı bulunmadı. Kullanıcının oynattığı gerçek photostack manifestinin tam URL'si bu ortamda mevcut değildi. Bu bölümün canlı indirmesi doğrulanmadı; macOS/Brave GUI ve kurucu bu Linux ortamında çalıştırılmadı. Yerel HLS testleri bu sınırın yerini tutmaz.
+
+Test komutları (proje klasöründe):
+python3 -m unittest discover -s tests -v
+node tests/test_background.cjs
+node tests/test_target.cjs
+Gerçek HLS testi için yt-dlp ve FFmpeg kurulmalıdır. yt-dlp PATH üzerinde değilse SADE_TEST_YTDLP ile yürütülebilir dosyanın yolu verilir.
+
+Önceki sürümlerin tarihsel doğrulama kayıtları:
+
+Sade Video 1.5 — Ek doğrulama
+
+33 Python testi başarılı; önceki ses/görüntü, staging, duraklatma, Vimeo ve altyazı testleri dahil.
+- Seçilen 8 paralel parça değeri native mesajdan gerçek worker komutuna ulaştı.
+- 0/100/string/bool gibi geçersiz paralellik değerleri reddedildi.
+- Node background testinde örnek 1080.m3u8, audio-tur-1.m3u8, 360.m3u8, master.m3u8 kaynaklarından tek oynatıcı için yalnız master önce denendi.
+- İki oynatıcı veya ayrı video dizinlerinde otomatik seçim yapılmadı; ses manifesti video listesinde görünmedi.
+- X medya kimliği, başlık koruması, kaynak izolasyonu regresyonları başarılı.
+
+Sınır: Bu turda gerçek photostack video URL’si verilmedi; canlı erişim/indirme hızı karşılaştırması yapılmadı. Paralel parça ayarı doğrulandı, hız artışı ölçülmedi. Mac/Brave GUI testi yapılmadı.
+
+Önceki sürüm kayıtları (tarihsel):
+
+Sade Video 1.4 — Ek doğrulama
+
+31 Python testi başarılı.
+Yeni uçtan uca yerel testler:
+- Yalnız ses içeren gerçek AAC dosyası, video olarak tamamlanmadı; masaüstünde dosya oluşmadı.
+- Gerçek VP9/Opus örneği H.264/yuv420p + AAC MP4’e dönüştürüldü; çıktı FFprobe ve bir karelik FFmpeg çözümlemesiyle doğrulandı.
+- İndirme sırasında değişen .part dosyası DATA/work içindeydi; masaüstü boş kaldı. Bitişte masaüstünde yalnız bir dosya oluştu.
+- Duraklatıldı durumunda child yazma sayacı sabit kaldı; Devam et sonrası işlem tamamlandı.
+- Duraklatılmış iş iptal edildi; geçici dosyalar temizlendi.
+- Geçmiş temizleme aktif/duraklatılmış işi ve masaüstündeki dosyaları korudu.
+- Önceki altyazı, format, Vimeo ve mesaj çerçeveleme regresyonları başarılı.
+
+FFmpeg/FFprobe gerçek; indirme kaynağı bu testlerde yerel sahte yt-dlp idi. macOS/Brave GUI testi ve kullanıcının ses-only çıktısının birebir incelemesi yapılmadı; sorunlu dosya/gönderi bu turda paylaşılmadı.
+
+Önceki sürüm kayıtları (tarihsel):
+
+Sade Video 1.3 — Ek doğrulama
+
+- X/Twitter gönderi bağlantısı, kapak/CDN medya kimliği, alıntı gönderi belirsizliği, alan adı doğrulaması ve genel sayfa davranışı Node testlerinden geçti.
+- Arka plan testlerinde üç farklı gönderiye ait kaynaklardan yalnızca seçilen video denendi. X /home adresi çözümleyiciye gönderilmedi; ilgisiz kaynaklar gösterilmedi. Durum URL'si normalleştirmesi doğrulandı.
+- 27 Python regresyon testi başarılı; geçmiş, Vimeo, altyazı ve indirme kontrolleri korunuyor.
+- JavaScript ve Bash sözdizimi, manifest dosyaları ve sabit uzantı kimliği doğrulandı.
+
+Sınır: Bu sürümde gerçek X gönderisi ve macOS/Brave arayüzü uçtan uca test edilmedi. Kullanıcı tam gönderi URL'sini paylaşmadı; hata raporundaki akış kaynaklarının karışması kod ve temsili verilerle ele alındı. Bütün sitelerde indirme garantisi yoktur.
+
+Aşağıdaki Vimeo gerçek indirme sonuçları önceki 1.2 çalışmasına aittir; bu sürümde yeniden canlı indirme yapılmadı:
+
+Sade Video 1.2 — Doğrulama
+
+27 Python testi başarılı. Vimeo paylaşım kodunun korunması, transport seçimi, bilinmeyen codec bilgili HLS sesinin birleştirilmesi, otomatik altyazının doğru indirme grubunda tutulması, geçmiş temizleme ve dosya/aktif iş koruması test edildi.
+JavaScript background regresyonları başarılı. JS/Bash sözdizimi kontrol edildi. Uzantı kimliği önceki sürümlerle aynı.
+
+Gerçek Vimeo bağlantısı testi (kullanıcının bildirdiği video):
+- Özgün sayfa URL'siyle yt-dlp oturum isteyen API hatasını verdi; sorun yeniden üretildi.
+- Paylaşım kodu korunmuş player.vimeo.com adresi ve Chrome transport ile video bilgisi başarıyla alındı.
+- Mevcut yükseklikler: 230, 344, 516, 720, 1032.
+- Altyazı: en-x-autogen (kaynağın dil etiketi), otomatik.
+- 230p seçeneği ile yaklaşık 8 saniyelik gerçek örnek indirildi. FFprobe başarılı: bir video akışı, bir audio akışı; süre 8.1081 saniye.
+- Altyazı SRT'ye dönüştürülerek indirildi; dosya 7581 byte, SRT zaman kodu yapısı doğrulandı.
+- yt-dlp --test seçeneğinin ilk başlatma parçasıyla sınırlı örneği tek başına yeterli olmadığından, yukarıdaki gerçek zaman aralığı indirmesi ile doğrulama yapıldı.
+
+Sınır: Gerçek kaynak testleri Linux ortamında yt-dlp/FFmpeg ile yapıldı. Videonun tamamı indirilmedi. macOS kurucusu, Brave arayüzü ve işletim sistemi izin akışı burada çalıştırılamaz.
+Örnek medya, altyazı ve süreli CDN bağlantıları pakete dahil edilmedi.

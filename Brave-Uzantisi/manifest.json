@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Sade Video",
+  "version": "1.8.0",
+  "description": "Sayfadaki video, ses ve altyazıları yakalar; kalite seçip Mac masaüstüne indirir.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjnbnmE5GYM5CSI1rgZiqcmPtHh93ccVhIRhBCAJxk07h4FRfJoCMKDetsTO1qCqec7VSkbO487okIUR9FnBL2ZbWY7pcXcLrUTc/ngWY9UyzDAnMGbwwfhHAfr8xnKUP2CR+OpdffTHe2YAEqr4MJz5lUjyqk+o9t2G14v2hymbpyXFuidC7vfRfacFKiYoAQdkjwFUwuIMjrxndZtaoh3NLL5mtk9tXEudTLIqXRBrsj4GojtZxarXHmO7mUResMKIHsS2PpEGMIs/0A9JnSUbHl2dS2LGam1hrXf/w58RjX7KUgtTe8iew4J01EpfilBnLTWhfGXJjKFCom0SY0QIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "activeTab",
+    "webRequest",
+    "storage",
+    "cookies"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sade Video"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "target.js",
+        "subtitles.js",
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}
